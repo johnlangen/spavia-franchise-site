@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Breadcrumbs from "./Breadcrumbs";
 import Footer from "./Footer";
 import FranchiseeVideoTestimonial from "./FranchiseeVideoTestimonial";
@@ -20,9 +20,14 @@ declare global {
 }
 
 export default function ThankYouContent({ ceo = false }: { ceo?: boolean }) {
+  // Calendly only posts calendly.event_scheduled to the parent page when the
+  // iframe URL carries embed_domain + embed_type (its widget.js adds them).
+  const [embedDomain, setEmbedDomain] = useState("");
+
   // Track bookings made in the embedded Calendly (it posts a message on schedule)
   useEffect(() => {
     if (!ceo) return;
+    setEmbedDomain(window.location.hostname);
     const onMessage = (e: MessageEvent) => {
       if (
         e.origin === "https://calendly.com" &&
@@ -112,7 +117,11 @@ export default function ThankYouContent({ ceo = false }: { ceo?: boolean }) {
             <div className="max-w-4xl mx-auto">
               <div className="rounded-sm overflow-hidden border border-gray-200">
                 <iframe
-                  src={ALLISON_CALENDLY_URL + "?hide_gdpr_banner=1&primary_color=806240"}
+                  src={
+                    ALLISON_CALENDLY_URL +
+                    "?hide_gdpr_banner=1&primary_color=806240&embed_type=Inline" +
+                    (embedDomain ? "&embed_domain=" + encodeURIComponent(embedDomain) : "")
+                  }
                   width="100%"
                   height="720"
                   frameBorder="0"
