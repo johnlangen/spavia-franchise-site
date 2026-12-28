@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-03",
+  "generatedAt": "2026-12-28",
   "source": "spaviadayspa.com/locations + swaywellnessspa.com/locations",
   "counts": {
-    "total": 76,
+    "total": 77,
     "open": 69,
-    "comingSoon": 7,
+    "comingSoon": 8,
     "states": 26,
     "spavia": {
-      "total": 71,
+      "total": 72,
       "open": 66,
-      "comingSoon": 5,
+      "comingSoon": 6,
       "states": 25
     },
     "sway": {
@@ -869,6 +869,23 @@
       "lon": -74.3043626,
       "x": 1129.69,
       "y": 213.26
+    },
+    {
+      "id": "fairfield-nj",
+      "name": "Spavia Fairfield-NJ",
+      "brand": "spavia",
+      "status": "coming-soon",
+      "address": "480 US 46 East",
+      "city": "Fairfield",
+      "state": "NJ",
+      "stateName": "New Jersey",
+      "zip": "07004",
+      "phone": "",
+      "website": "https://spaviadayspa.com/locations/fairfield-nj/",
+      "lat": 40.8857,
+      "lon": -74.2837,
+      "x": 1128.7,
+      "y": 207.72
     },
     {
       "id": "moorestown-nj",
