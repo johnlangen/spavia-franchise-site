@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { supabase } from "@/lib/supabaseServer";
+import { blockScriptedRequest, isSameOrigin, isValidLeadEmail } from "@/lib/leadGuard";
 import { CHAT_SYSTEM_PROMPT } from "@/lib/chatSystemPrompt";
 
 const anthropic = new Anthropic({
@@ -33,6 +34,10 @@ interface ChatMessage {
 /* ---------- HANDLER ---------- */
 export async function POST(req: Request) {
   try {
+    if (!isSameOrigin(req)) {
+      return Response.json({ error: "Request not allowed." }, { status: 403 });
+    }
+
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
@@ -149,11 +154,14 @@ export async function POST(req: Request) {
 /* ---------- EMAIL CAPTURE + ACTIVECAMPAIGN ---------- */
 export async function PATCH(req: Request) {
   try {
+    const blocked = blockScriptedRequest(req);
+    if (blocked) return blocked;
+
     const { sessionId, email } = await req.json();
 
-    if (!sessionId || !email) {
+    if (typeof sessionId !== "string" || !sessionId || !isValidLeadEmail(email)) {
       return new Response(
-        JSON.stringify({ error: "Missing sessionId or email" }),
+        JSON.stringify({ error: "Please provide a valid email." }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }

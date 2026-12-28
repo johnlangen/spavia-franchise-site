@@ -1,4 +1,11 @@
 import { NextResponse } from "next/server";
+import {
+  blockScriptedRequest,
+  isValidLeadEmail,
+  isValidName,
+  isValidUSPhone,
+  isValidZip,
+} from "@/lib/leadGuard";
 
 const LIST_ID = "2"; // Organic Lead List
 
@@ -32,25 +39,19 @@ function buildAttributionFieldValues(
 
 export async function POST(req: Request) {
   try {
+    const blocked = blockScriptedRequest(req);
+    if (blocked) return blocked;
+
     const body = await req.json();
 
     // Server-side validation, same rules as the short form. The browser pattern
     // alone let through a 13-digit phone and a contact with no name (9/29).
-    const email = String(body.email || "").trim();
-    const phoneDigits = String(body.phone || "").replace(/\D/g, "");
-    const zip = String(body.zip || "").trim();
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    // US phone: 10 digits, or 11 digits starting with country code 1
-    const phoneValid =
-      phoneDigits.length === 10 ||
-      (phoneDigits.length === 11 && phoneDigits.startsWith("1"));
-    const zipValid = /^[0-9]{5}$/.test(zip);
     if (
-      !emailValid ||
-      !phoneValid ||
-      !zipValid ||
-      !String(body.firstName || "").trim() ||
-      !String(body.lastName || "").trim()
+      !isValidLeadEmail(body.email) ||
+      !isValidUSPhone(body.phone) ||
+      !isValidZip(body.zip) ||
+      !isValidName(body.firstName) ||
+      !isValidName(body.lastName)
     ) {
       return NextResponse.json(
         {
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
         },
         body: JSON.stringify({
           contact: {
-            email: body.email,
+            email: body.email.trim(),
             firstName: body.firstName,
             lastName: body.lastName,
             phone: body.phone,
@@ -163,7 +164,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Tag contact for campaign tracking (if leadSource provided)
-    if (body.leadSource && contactId) {
+    if (/^[a-z0-9_-]{1,60}$/i.test(String(body.leadSource || "")) && contactId) {
       try {
         const tagName = body.leadSource.split("_")[0] + "_campaign"; // e.g. "arizona_campaign"
         // Search for existing tag

@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
+import { blockScriptedRequest, isValidLeadEmail } from "@/lib/leadGuard";
 import { supabase } from "@/lib/supabaseServer";
 
 export async function POST(req: Request) {
   try {
+    const blocked = blockScriptedRequest(req);
+    if (blocked) return blocked;
+
     const { email, zip, firstName, lastName, phone, leadSource } = await req.json();
 
-    if (!email) {
+    if (!isValidLeadEmail(email)) {
       return NextResponse.json({ error: "Missing email" }, { status: 400 });
     }
 

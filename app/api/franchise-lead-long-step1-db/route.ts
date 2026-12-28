@@ -1,9 +1,18 @@
 import { NextResponse, after } from "next/server";
 import { supabase } from "@/lib/supabaseServer";
 import { syncPartialToAC } from "@/lib/acPartial";
+import {
+  blockScriptedRequest,
+  isValidLeadEmail,
+  isValidName,
+  isValidUSPhone,
+} from "@/lib/leadGuard";
 
 export async function POST(req: Request) {
   try {
+    const blocked = blockScriptedRequest(req);
+    if (blocked) return blocked;
+
     const body = await req.json();
 
     const {
@@ -19,9 +28,14 @@ export async function POST(req: Request) {
       attribution,
     } = body;
 
-    if (!email) {
+    if (
+      !isValidLeadEmail(email) ||
+      (firstName && !isValidName(firstName)) ||
+      (lastName && !isValidName(lastName)) ||
+      (phone && !isValidUSPhone(phone))
+    ) {
       return NextResponse.json(
-        { error: "Email required" },
+        { error: "Please provide valid contact details." },
         { status: 400 }
       );
     }
